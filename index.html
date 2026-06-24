@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, minimum-scale=1.0, user-scalable=yes">
+  <title>나의 갈등관리 리더십 - TKI® 진단 프로그램</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Pretendard', sans-serif;
+    }
+    
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    .touch-manipulation {
+      touch-action: manipulation;
+    }
+    .ios-scroll {
+      -webkit-overflow-scrolling: touch;
+    }
+    .safe-bottom {
+      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* ==========================================================================
+       [인쇄 선명도 극대화] 하이브리드 인쇄 레이아웃 제어 클래스 (image_6daca2.png 오류 해결)
+       ========================================================================== */
+    
+    /* 인쇄 모드 활성화 시 웹 브라우저 화면 자체를 고대비 고정밀로 강제 변경 */
+    body.print-layout-active {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+    
+    body.print-layout-active .no-print {
+      display: none !important;
+    }
+
+    /* 흐릿하게 번지는 그라디언트 및 섀도우를 인쇄용 고대비 고정 스타일로 전환 */
+    body.print-layout-active .print-card {
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 1rem !important;
+      padding: 1.5rem !important;
+      box-shadow: none !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+      margin-bottom: 1.5rem !important;
+    }
+
+    body.print-layout-active .bg-gradient-to-r,
+    body.print-layout-active .bg-gradient-to-br,
+    body.print-layout-active .bg-gradient-to-tr {
+      background-image: linear-gradient(to right, #1e1b4b, #312e81, #1e1b4b) !important;
+      color: #ffffff !important;
+    }
+
+    body.print-layout-active #res-user-name,
+    body.print-layout-active #res-primary-title {
+      color: #ffffff !important;
+      background: none !important;
+      -webkit-text-fill-color: initial !important;
+    }
+
+    body.print-layout-active .text-slate-300,
+    body.print-layout-active .text-slate-400,
+    body.print-layout-active .text-indigo-200,
+    body.print-layout-active .text-indigo-300,
+    body.print-layout-active .text-slate-500 {
+      color: #e2e8f0 !important; /* 흐릿한 텍스트를 고대비 밝은 색으로 유지 */
+    }
+
+    body.print-layout-active .bg-indigo-950\/50,
+    body.print-layout-active .bg-white\/5 {
+      background-color: #1e1b4b !important; /* 어두운 점수 박스 배경을 선명한 네이비색으로 고정 */
+      border: 1px solid #4338ca !important;
+      color: #ffffff !important;
+    }
+
+    /* ==========================================================================
+       A4 세로 인쇄 최적화 (@media print) - 종이/PDF 출력 화질 보정
+       ========================================================================== */
+    @media print {
+      body {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 11px !important;
+      }
+      
+      header, footer, button, .no-print, #mode-tab-headers, .touch-manipulation, #custom-toast, #print-helper-toolbar {
+        display: none !important;
+      }
+
+      main {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        text-shadow: none !important;
+        box-shadow: none !important;
+      }
+
+      /* 모든 글자를 완전한 컬러 고대비로 세팅하여 흐릿함 차단 */
+      h1, h2, h3, h4, p, span, td, th, li {
+        text-shadow: none !important;
+      }
+
+      .print-card {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 1rem !important;
+        padding: 1.5rem !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        margin-bottom: 1.5rem !important;
+        background: #ffffff !important;
+      }
+
+      .bg-gradient-to-r, .bg-gradient-to-br, .bg-gradient-to-tr {
+        background-image: linear-gradient(to right, #1e1b4b, #312e81, #1e1b4b) !important;
+        color: #ffffff !important;
+      }
+
+      .bg-indigo-950\/50, .bg-white\/5 {
+        background-color: #1e1b4b !important;
+        border: 1px solid #4338ca !important;
+      }
+
+      #raw-competing { color: #f43f5e !important; font-weight: 800 !important; }
+      #raw-collaborating { color: #10b981 !important; font-weight: 800 !important; }
+      #raw-compromising { color: #f59e0b !important; font-weight: 800 !important; }
+      #raw-avoiding { color: #6366f1 !important; font-weight: 800 !important; }
+      #raw-accommodating { color: #ec4899 !important; font-weight: 800 !important; }
+
+      .print-grid {
+        display: grid !important;
+        grid-template-cols: 1fr 1fr !important;
+        gap: 1.5rem !important;
+      }
+
+      .print-visible-block {
+        display: block !important;
+      }
+
+      #tab-content-area {
+        display: none !important;
+      }
+      
+      #print-full-modes-container {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- [하이브리드 특수 무기] 브라우저/모바일 안전 PDF 인쇄 도우미 바 -->
+  <div id="print-helper-toolbar" class="hidden fixed top-0 left-0 right-0 bg-indigo-900 text-white z-[9999] shadow-2xl border-b border-indigo-950 px-4 py-3">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start space-x-2.5">
+        <div class="bg-indigo-600 p-1.5 rounded-lg mt-0.5">
+          <svg class="w-4 h-4 text-white animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs sm:text-sm font-extrabold text-slate-100 leading-snug">
+            안전 PDF 저장 모드 작동 중
+          </p>
+          <p class="text-[10px] sm:text-xs text-indigo-200 mt-0.5 leading-relaxed">
+            인쇄창이 자동으로 실행되지 않는 경우, 우측 마우스 클릭 후 <strong class="text-white bg-indigo-950 px-1 rounded">인쇄</strong> 또는 스마트폰 브라우저 메뉴의 <strong class="text-white bg-indigo-950 px-1 rounded">공유 ➔ 프린트</strong> 기능을 이용하여 PDF로 직접 저장해 주세요.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-2 self-end sm:self-auto">
+        <button onclick="triggerSystemPrint()" 
+                class="bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold py-1.5 px-3.5 rounded-lg text-xs transition-colors flex items-center space-x-1 shadow-md">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>진짜 인쇄 / PDF 저장</span>
+        </button>
+        <button onclick="exitPrintMode()" 
+                class="bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white font-bold py-1.5 px-3.5 rounded-lg text-xs transition-colors flex items-center space-x-1 shadow-md">
+          <span>일반 대시보드로 돌아가기</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 헤더 바 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm no-print">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-md">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg text-slate-900 block tracking-tight">나의 갈등관리 리더십</span>
+          <span class="text-[10px] text-slate-400 font-medium">Thomas-Kilmann Conflict Mode Instrument</span>
+        </div>
+      </div>
+      <div class="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100 hidden sm:inline-block">
+        TKI 정식 30문항 진단 시스템
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 본문 -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 md:py-8">
+
+    <!-- 1단계: 진단지 인트로 및 이름 적기 -->
+    <section id="step-intro" class="bg-white rounded-3xl border border-slate-200 p-6 md:p-10 shadow-sm space-y-8 animate-fade-in no-print">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <div class="md:col-span-7 space-y-6">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Official 30-Item Questionnaire</span>
+          <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            내 갈등 대응력의<br><span class="text-indigo-600">숨겨진 리더십 프로필</span>을 만나다
+          </h1>
+          <p class="text-slate-500 leading-relaxed text-sm md:text-base">
+            당신이 갈등 상황에서 선택하는 행동적 반응 양식은 팀과 조직의 리더십 방향성을 결정합니다. 
+            본 진단은 <strong>토마스-킬만(TKI®)의 한국어 공식 30개 검사지</strong>를 정밀 연동하여 대인 관계 및 조직 속 나의 갈등관리 리더십 성향을 과학적으로 분석합니다.
+            자신이 <u>이상적</u>이라고 생각하는 행동이 아닌, 실제 현실 상황에서 <u>주로 나타내는 솔직한 반응</u>을 선택해 주십시오.
+          </p>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>
+              <p class="text-xs font-bold text-slate-700">자기 주장성 (Assertiveness)</p>
+              <p class="text-[11px] text-slate-400">자신의 개인적 우려나 주장을 관철시키려는 주도적 소통 성향</p>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+              <p class="text-xs font-bold text-slate-700">타인 수용성 (Cooperativeness)</p>
+              <p class="text-[11px] text-slate-400">상대방의 입장과 우려 조건을 포용하고 해결해주려는 협조 성향</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="md:col-span-5 bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl p-6 shadow-xl space-y-6">
+          <div class="space-y-2">
+            <h3 class="text-xl font-bold">진단 시작하기</h3>
+            <p class="text-xs text-slate-300">신속하고 솔직하게 진행될 30문항 검사를 실시합니다.</p>
+          </div>
+          
+          <div class="space-y-4">
+            <div>
+              <label for="username" class="block text-xs font-semibold uppercase tracking-wide text-indigo-200 mb-2">진단자 성함</label>
+              <input type="text" id="username" placeholder="성함 또는 닉네임을 기재하세요" 
+                     class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+            </div>
+            
+            <button onclick="startDiagnostic()" 
+                    class="w-full bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg transition-all transform active:scale-[0.98] flex items-center justify-center space-x-2 touch-manipulation">
+              <span>검사 실시하기</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </button>
+          </div>
+          
+          <div class="text-[10px] text-slate-400 pt-2 border-t border-slate-800 flex justify-between">
+            <span>정식 30문항 대조 알고리즘</span>
+            <span>예상 소요시간 5분</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2단계: 정식 30문항 진행 영역 -->
+    <section id="step-question" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden animate-fade-in no-print">
+      <!-- 상단 정보 바 -->
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-xs text-indigo-400 font-bold uppercase tracking-wider">나의 갈등관리 리더십 진단</span>
+          <h2 class="text-sm font-bold text-slate-100 mt-0.5">
+            <span id="display-user-name"></span>님의 실시간 진단지
+          </h2>
+        </div>
+        <span class="text-xs bg-slate-800 text-slate-300 px-3 py-1 rounded-full font-mono" id="display-progress-ratio">0 / 30</span>
+      </div>
+
+      <!-- 프로그레스 바 -->
+      <div class="w-full bg-slate-800 h-1.5">
+        <div id="progress-bar" class="bg-indigo-500 h-1.5 transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- 질문 카드 본문 -->
+      <div class="p-5 md:p-10 space-y-6 md:space-y-8">
+        <div class="text-center max-w-2xl mx-auto space-y-2">
+          <div class="inline-block bg-indigo-50 text-indigo-600 font-bold text-xs px-3 py-1 rounded-full">갈등 상황 대치 시 반응</div>
+          <p class="text-slate-800 font-bold text-base md:text-lg leading-relaxed px-2">
+            "내 요구와 타인의 요구가 서로 충돌하는 상황에서,<br>나는 주로 어떠한 행동 패턴을 보이는 경향이 있습니까?"
+          </p>
+        </div>
+
+        <!-- 양자택일 보기 박스 -->
+        <div class="max-w-2xl mx-auto grid grid-cols-1 gap-4 select-none">
+          <!-- 보기 A -->
+          <div onclick="selectOption('A')" id="btn-option-a" 
+               class="group relative border-2 border-slate-200 rounded-2xl p-5 cursor-pointer transition-all hover:border-indigo-400 hover:bg-slate-50 flex items-start space-x-4 touch-manipulation">
+            <div id="radio-a" class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center flex-shrink-0 group-hover:border-indigo-500 transition-colors mt-0.5">
+              <div class="w-3 h-3 rounded-full bg-indigo-600 hidden" id="radio-checked-a"></div>
+            </div>
+            <div class="space-y-1">
+              <span class="text-[10px] font-bold text-indigo-600 uppercase tracking-wide block">선택문항 A</span>
+              <p class="text-sm md:text-base font-medium text-slate-800 leading-snug" id="text-option-a"></p>
+            </div>
+          </div>
+
+          <!-- 보기 B -->
+          <div onclick="selectOption('B')" id="btn-option-b" 
+               class="group relative border-2 border-slate-200 rounded-2xl p-5 cursor-pointer transition-all hover:border-indigo-400 hover:bg-slate-50 flex items-start space-x-4 touch-manipulation">
+            <div id="radio-b" class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center flex-shrink-0 group-hover:border-indigo-500 transition-colors mt-0.5">
+              <div class="w-3 h-3 rounded-full bg-indigo-600 hidden" id="radio-checked-b"></div>
+            </div>
+            <div class="space-y-1">
+              <span class="text-[10px] font-bold text-indigo-600 uppercase tracking-wide block">선택문항 B</span>
+              <p class="text-sm md:text-base font-medium text-slate-800 leading-snug" id="text-option-b"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단 조작계 -->
+        <div class="max-w-2xl mx-auto pt-6 border-t border-slate-100 flex items-center justify-between">
+          <button onclick="prevQuestion()" id="btn-prev" 
+                  class="flex items-center space-x-1 text-xs md:text-sm font-semibold text-slate-500 hover:text-slate-800 disabled:opacity-40 transition-colors touch-manipulation" disabled>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>이전 질문</span>
+          </button>
+          
+          <span class="text-xs text-slate-400 font-medium" id="display-indicator">질문 1 / 30</span>
+
+          <button onclick="nextQuestion()" id="btn-next" 
+                  class="flex items-center space-x-1 text-xs md:text-sm font-semibold text-indigo-600 hover:text-indigo-800 disabled:opacity-40 transition-colors touch-manipulation" disabled>
+            <span>다음 질문</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3단계: 종합 결과 레포트 대시보드 -->
+    <section id="step-result" class="hidden space-y-8 animate-fade-in">
+      
+      <!-- 웰컴 및 메인 헤드라인 요약 -->
+      <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-indigo-900 text-white rounded-3xl p-6 md:p-10 shadow-xl relative overflow-hidden print-card">
+        <div class="absolute -right-16 -bottom-16 w-64 h-64 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 no-print"></div>
+        <div class="relative z-10 space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-indigo-900 pb-6">
+            <div>
+              <span class="text-xs text-indigo-400 uppercase tracking-widest font-extrabold">Thomas-Kilmann Leadership Analysis</span>
+              <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight mt-1">
+                <span id="res-user-name" class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-200 to-white"></span>님의 갈등관리 리더십 종합 판정서
+              </h2>
+            </div>
+            
+            <!-- 제어 우측 조작 버튼 블록 -->
+            <div class="flex items-center space-x-2 no-print">
+              <button onclick="enterPrintMode()" 
+                      class="bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs tracking-wide transition-colors flex items-center space-x-1.5 shadow-md touch-manipulation">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                <span>PDF 리포트 저장 / 인쇄</span>
+              </button>
+              <button onclick="resetDiagnostic()" 
+                      class="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold py-2.5 px-4 rounded-xl text-xs tracking-wide transition-colors flex items-center space-x-1.5 touch-manipulation">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 3v3h-3" />
+                </svg>
+                <span>검사 재실시</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <!-- 최고 득점 뱃지 -->
+            <div class="md:col-span-4 bg-white/5 rounded-2xl p-5 border border-white/10 text-center space-y-4">
+              <span class="text-[10px] uppercase font-bold tracking-widest text-indigo-300 block">최고 선호 스타일 (Primary Mode)</span>
+              <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-indigo-500 to-violet-500 mx-auto flex items-center justify-center shadow-lg">
+                <span class="text-2xl font-black text-white" id="res-badge-abb">협력</span>
+              </div>
+              <div>
+                <h3 class="text-xl md:text-2xl font-extrabold text-white" id="res-primary-title">협력형 (Collaborating)</h3>
+                <span class="text-[11px] text-slate-400 block mt-1" id="res-primary-subtitle">Assertive & Cooperative</span>
+              </div>
+            </div>
+
+            <!-- 정밀 맞춤식 해설 분석 텍스트 -->
+            <div class="md:col-span-8 space-y-4">
+              <h4 class="text-base md:text-lg font-bold text-indigo-200">나의 갈등관리 리더십 해석</h4>
+              <p class="text-slate-300 text-xs md:text-sm leading-relaxed" id="res-personal-analysis">
+                귀하의 주안점 및 해석 데이터가 로딩 중입니다...
+              </p>
+              
+              <!-- 5개 유형 실점수 그리드 (만점 12점 기준) -->
+              <div class="grid grid-cols-5 gap-1.5 pt-2 text-center">
+                <div class="bg-indigo-950/50 p-2 rounded-xl border border-indigo-900/40">
+                  <span class="text-[9px] md:text-[10px] text-slate-400 block">경쟁형</span>
+                  <span class="text-sm md:text-base font-extrabold text-red-400" id="raw-competing">0</span><span class="text-[9px] text-slate-500">/12</span>
+                </div>
+                <div class="bg-indigo-950/50 p-2 rounded-xl border border-indigo-900/40">
+                  <span class="text-[9px] md:text-[10px] text-slate-400 block">협력형</span>
+                  <span class="text-sm md:text-base font-extrabold text-emerald-400" id="raw-collaborating">0</span><span class="text-[9px] text-slate-500">/12</span>
+                </div>
+                <div class="bg-indigo-950/50 p-2 rounded-xl border border-indigo-900/40">
+                  <span class="text-[9px] md:text-[10px] text-slate-400 block">타협형</span>
+                  <span class="text-sm md:text-base font-extrabold text-amber-400" id="raw-compromising">0</span><span class="text-[9px] text-slate-500">/12</span>
+                </div>
+                <div class="bg-indigo-950/50 p-2 rounded-xl border border-indigo-900/40">
+                  <span class="text-[9px] md:text-[10px] text-slate-400 block">회피형</span>
+                  <span class="text-sm md:text-base font-extrabold text-indigo-400" id="raw-avoiding">0</span><span class="text-[9px] text-slate-500">/12</span>
+                </div>
+                <div class="bg-indigo-950/50 p-2 rounded-xl border border-indigo-900/40">
+                  <span class="text-[9px] md:text-[10px] text-slate-400 block">수용형</span>
+                  <span class="text-sm md:text-base font-extrabold text-pink-400" id="raw-accommodating">0</span><span class="text-[9px] text-slate-500">/12</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 이중 차트 그래픽 영역 (바 & 레이더) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 print-grid">
+        <!-- 바 차트 -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 md:p-6 shadow-sm flex flex-col justify-between print-card">
+          <div class="border-b border-slate-100 pb-4 mb-4">
+            <h3 class="font-extrabold text-slate-900 text-base md:text-lg">1. TKI 오리지널 백분위 리더십 프로필</h3>
+            <p class="text-xs text-slate-400 mt-1">
+              제공해주신 공식 진단 규준 데이터에 기초해 원점수를 **백분위(Percentile)**로 환산하여 매핑합니다.
+            </p>
+          </div>
+          <!-- 대화형 캔버스 (웹 전용) -->
+          <div class="relative w-full h-72 sm:h-80 print-hide-el">
+            <canvas id="barChart"></canvas>
+          </div>
+          <!-- 고해상도 백업 이미지 (프린트/PDF 전용) -->
+          <div class="hidden print-show-el w-full h-72 sm:h-80">
+            <img id="barChartPrintImg" class="w-full h-full object-contain" alt="백분위 막대 그래프">
+          </div>
+          <div class="mt-4 text-[11px] text-slate-400 text-center">
+            각 영역은 한국 표준 집단 규준 데이터(Percentile)를 따릅니다.
+          </div>
+        </div>
+
+        <!-- 레이더 차트 -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 md:p-6 shadow-sm flex flex-col justify-between print-card">
+          <div class="border-b border-slate-100 pb-4 mb-4">
+            <h3 class="font-extrabold text-slate-900 text-base md:text-lg">2. 리더십 백분위 분포 밸런스 가이드</h3>
+            <p class="text-xs text-slate-400 mt-1">자기 주장성과 상호 협조성의 입체적 결합 수준을 백분위 균형으로 확인합니다.</p>
+          </div>
+          <!-- 대화형 캔버스 (웹 전용) -->
+          <div class="relative w-full h-72 sm:h-80 flex justify-center print-hide-el">
+            <canvas id="radarChart"></canvas>
+          </div>
+          <!-- 고해상도 백업 이미지 (프린트/PDF 전용) -->
+          <div class="hidden print-show-el w-full h-72 sm:h-80 justify-center">
+            <img id="radarChartPrintImg" class="mx-auto h-full object-contain" alt="백분위 방사형 그래프">
+          </div>
+          <div class="mt-4 text-[11px] text-slate-400 text-center">
+            중앙(0%)에서 외곽(100%)으로 나아갈수록 대처 성향이 매우 강하게 치우침을 보여줍니다.
+          </div>
+        </div>
+      </div>
+
+      <!-- 종합 진단 결과 분석 그리드 테이블 -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 md:p-6 shadow-sm print-card">
+        <div class="border-b border-slate-100 pb-4 mb-4">
+          <h3 class="font-extrabold text-slate-900 text-base md:text-lg">TKI® 공식 점수 분석 및 평가표</h3>
+          <p class="text-xs text-slate-400 mt-1">나의 원점수 대비 규준 상 백분위와 해당 유형의 오리지널 시트 상 위치를 요약합니다.</p>
+        </div>
+        
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs md:text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-400 text-[10px] md:text-xs uppercase font-semibold">
+                <th class="pb-3 pt-1">대처 모드 (Conflict Handling Modes)</th>
+                <th class="pb-3 pt-1 text-center">원점수 (Raw Score)</th>
+                <th class="pb-3 pt-1 text-center">백분위 (Percentile)</th>
+                <th class="pb-3 pt-1 text-center">평가 등급 (Category)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700 font-medium" id="diagnostic-table-body">
+              <!-- 스크립트에서 동적 생성 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 모드별 정밀 상세 탭분석 및 첨부파일 기반 장단점 해설 -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 md:p-10 shadow-sm space-y-6 md:space-y-8 print-card">
+        <div class="border-b border-slate-100 pb-5">
+          <h3 class="text-xl md:text-2xl font-extrabold text-slate-900">TKI® 5대 갈등모드 리더십 프로파일 뷰어</h3>
+          <p class="text-xs md:text-sm text-slate-500 mt-2 leading-relaxed">
+            토마스-킬만 갈등 해결 유형에 명시된 5가지 대응 기법은 좋고 나쁜 형식이 정해져 있지 않습니다. 핵심은 <strong>"상황에 맞는 최고의 무기"</strong>를 꺼내 드는 유연성입니다. 탭을 이동하며 장단점과 킬만 교수의 가이드라인을 열람하세요.
+          </p>
+        </div>
+
+        <!-- 가로 스크롤 대응 탭 메뉴 (웹 전용) -->
+        <div class="overflow-x-auto ios-scroll pb-2 -mx-1 flex space-x-2 border-b border-slate-200 no-print" id="mode-tab-headers">
+          <button onclick="setActiveTab('competing')" id="tab-competing" class="flex-shrink-0 py-2.5 px-4 rounded-xl text-xs font-bold text-center border-2 transition-all touch-manipulation">경쟁형</button>
+          <button onclick="setActiveTab('collaborating')" id="tab-collaborating" class="flex-shrink-0 py-2.5 px-4 rounded-xl text-xs font-bold text-center border-2 transition-all touch-manipulation">협력형</button>
+          <button onclick="setActiveTab('compromising')" id="tab-compromising" class="flex-shrink-0 py-2.5 px-4 rounded-xl text-xs font-bold text-center border-2 transition-all touch-manipulation">타협형</button>
+          <button onclick="setActiveTab('avoiding')" id="tab-avoiding" class="flex-shrink-0 py-2.5 px-4 rounded-xl text-xs font-bold text-center border-2 transition-all touch-manipulation">회피형</button>
+          <button onclick="setActiveTab('accommodating')" id="tab-accommodating" class="flex-shrink-0 py-2.5 px-4 rounded-xl text-xs font-bold text-center border-2 transition-all touch-manipulation">수용형</button>
+        </div>
+
+        <!-- 탭 세부 본문 영역 (대화형 브라우징 영역) -->
+        <div class="bg-slate-50 rounded-2xl p-5 md:p-6 border border-slate-100 print-hide-el" id="tab-content-area">
+          <!-- 스크립트에서 채움 -->
+        </div>
+
+        <!-- [PDF 인쇄 전용 강결합 뷰어] 5개 전체 영역 자동 펼침 인쇄 세션 -->
+        <div id="print-full-modes-container" class="hidden space-y-8 pt-4">
+          <h3 class="text-base font-bold text-slate-900 border-b-2 border-slate-300 pb-2 mb-4">5대 갈등관리 스타일 종합 리더십 분석 리포트</h3>
+          <div id="print-full-modes-inner" class="space-y-6">
+            <!-- 자바스크립트로 5개 전체 해설을 페이지 이격없이 주입 -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 푸터 영역 -->
+  <footer class="bg-white border-t border-slate-200 py-6 mt-12 safe-bottom no-print">
+    <div class="max-w-6xl mx-auto px-4 text-center space-y-2">
+      <p class="text-xs text-slate-400">
+        © 2026 TKI Conflict Leadership Diagnostic. Integrated with Ralph H. Kilmann Diagnostics & ASSESTA.
+      </p>
+      <p class="text-[10px] text-slate-300">
+        본 진단은 Thomas-Kilmann Conflict Mode Instrument 공식 매트릭스를 기반으로 제작되었습니다.
+      </p>
+    </div>
+  </footer>
+
+  <!-- 토스트 알림창 -->
+  <div id="custom-toast" class="hidden fixed bottom-6 right-6 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center space-x-2 z-[9999] border border-slate-800 no-print">
+    <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+    </svg>
+    <span class="text-sm font-medium" id="toast-message">알림 메시지</span>
+  </div>
+
+  <script>
+    // TKI 정식 30문항 매트릭스 (TKI_진단지.pdf 및 TKI_문항.pdf 완벽 대조 원안 보존)
+    const questions = [
+      {
+        id: 1,
+        styleA: "avoiding",
+        styleB: "accommodating",
+        textA: "나는 가끔 문제해결의 책임을 상대방이 지도록 내버려둘 때도 있다.",
+        textB: "나는 서로가 동의하지 않는 일들에 대해 협상하기보다, 서로가 동의하는 일들에 대해서 강조한다."
+      },
+      {
+        id: 2,
+        styleA: "compromising",
+        styleB: "collaborating",
+        textA: "나는 절충안을 찾으려고 노력한다.",
+        textB: "나는 상대방과 나의 관심사를 모두 충족시키려고 노력한다."
+      },
+      {
+        id: 3,
+        styleA: "competing",
+        styleB: "accommodating",
+        textA: "나는 대체로 나의 목표 달성을 위해 끝까지 밀고 나간다.",
+        textB: "나는 상대방의 감정을 상하지 않게 하면서 서로간의 관계를 유지하기 위해 노력한다."
+      },
+      {
+        id: 4,
+        styleA: "compromising",
+        styleB: "accommodating",
+        textA: "나는 절충안을 찾으려고 노력한다.",
+        textB: "나는 때때로 상대방이 원하는 것을 위해 내가 원하는 것을 포기할 때가 있다."
+      },
+      {
+        id: 5,
+        styleA: "collaborating",
+        styleB: "avoiding",
+        textA: "나는 해결책을 찾아내기 위해 끊임없이 상대방에게 도움을 요청한다.",
+        textB: "나는 불필요한 긴장 상태를 피하려고 노력한다."
+      },
+      {
+        id: 6,
+        styleA: "avoiding",
+        styleB: "competing",
+        textA: "나는 될 수 있는 한 불편한 관계/상황을 피하려고 한다.",
+        textB: "나는 내 입장을 끝까지 주장하는 편이다."
+      },
+      {
+        id: 7,
+        styleA: "avoiding",
+        styleB: "compromising",
+        textA: "나는 어떤 문제에 대해 충분히 생각할 시간이 있을 때까지 그것을 미루려고 한다.",
+        textB: "나는 어떤 것을 얻는 대신 다른 것을 포기한다."
+      },
+      {
+        id: 8,
+        styleA: "competing",
+        styleB: "collaborating",
+        textA: "나는 대체로 나의 목표 달성을 위해 끝까지 밀고 나간다.",
+        textB: "나는 모든 관심사와 문제들을 망설이지 않고 이야기한다."
+      },
+      {
+        id: 9,
+        styleA: "avoiding",
+        styleB: "competing",
+        textA: "나는 서로 의견이 다른 것에 대해서는 항상 신경 쓸 가치는 없다고 느낀다.",
+        textB: "나는 내 방식대로 일을 처리하려고 노력한다."
+      },
+      {
+        id: 10,
+        styleA: "competing",
+        styleB: "compromising",
+        textA: "나는 나의 목표 달성을 위해 끝까지 밀고 나간다.",
+        textB: "나는 절충안을 찾으려고 노력한다."
+      },
+      {
+        id: 11,
+        styleA: "collaborating",
+        styleB: "accommodating",
+        textA: "나는 모든 관심사와 문제들을 망설이지 않고 이야기한다.",
+        textB: "나는 상대방의 감정을 상하지 않게 하면서 서로간의 관계를 유지하기 위해 노력한다."
+      },
+      {
+        id: 12,
+        styleA: "avoiding",
+        styleB: "compromising",
+        textA: "나는 때때로 논쟁을 일으킬 수 있는 입장에 서는 것을 피한다.",
+        textB: "나의 입장을 상대방이 어느 정도 이해해 준다면 나도 상대방이 그들의 입장을 어느 정도 주장하도록 한다."
+      },
+      {
+        id: 13,
+        styleA: "compromising",
+        styleB: "competing",
+        textA: "나는 대체로 절충안을 제안한다.",
+        textB: "나는 내 의견을 관철시킨다."
+      },
+      {
+        id: 14,
+        styleA: "collaborating",
+        styleB: "competing",
+        textA: "나는 상대방에게도 내 생각을 말해주며 그 사람의 생각도 물어본다.",
+        textB: "나는 상대방에게 내 의견의 논리적 근거와 장점을 설명해 주려고 한다."
+      },
+      {
+        id: 15,
+        styleA: "accommodating",
+        styleB: "avoiding",
+        textA: "나는 상대방의 감정을 상하지 않게하면서 서로 간의 관계를 유지하기 위해 노력한다.",
+        textB: "나는 불필요한 긴장 상태를 피하려고 노력한다."
+      },
+      {
+        id: 16,
+        styleA: "accommodating",
+        styleB: "competing",
+        textA: "나는 상대방의 감정을 상하지 않게 하려고 한다.",
+        textB: "나는 상대방에게 내 입장의 장점을 설득시키려고 노력한다."
+      },
+      {
+        id: 17,
+        styleA: "competing",
+        styleB: "avoiding",
+        textA: "나는 대체로 나의 목표 달성을 위해 끝까지 밀고 나간다.",
+        textB: "나는 불필요한 긴장 상태를 피하려고 노력한다."
+      },
+      {
+        id: 18,
+        styleA: "accommodating",
+        styleB: "compromising",
+        textA: "나는 만약 상대방이 자신의 의견을 주장하는 것에 기쁨을 느낀다면, 그렇게 하도록 할 것이다.",
+        textB: "나의 입장을 상대방이 어느 정도 이해해 준다면 나도 상대방이 그들의 입장을 어느 정도 주장하도록 한다."
+      },
+      {
+        id: 19,
+        styleA: "collaborating",
+        styleB: "avoiding",
+        textA: "나는 모든 관심사와 문제들을 망설이지 않고 이야기한다.",
+        textB: "나는 어떤 문제에 대해서 충분히 생각할 시간이 있을 때까지 그것을 미루려고 한다."
+      },
+      {
+        id: 20,
+        styleA: "collaborating",
+        styleB: "compromising",
+        textA: "나는 서로간의 의견 차이가 생기면 즉시 해결하려고 노력한다.",
+        textB: "나는 이익과 손해에 대해 상호 모두에게 공정한 입장이 되려고 노력한다."
+      },
+      {
+        id: 21,
+        styleA: "accommodating",
+        styleB: "collaborating",
+        textA: "나는 협상해 나가는 과정에서 상대방이 바라는 것을 들어주려고 한다.",
+        textB: "나는 항상 문제를 단도직입적으로 이야기하는 편이다."
+      },
+      {
+        id: 22,
+        styleA: "compromising",
+        styleB: "competing",
+        textA: "나는 상대방과 내 입장 간의 중간 지점을 찾으려고 노력한다.",
+        textB: "나는 내가 원하는 것을 주장한다."
+      },
+      {
+        id: 23,
+        styleA: "collaborating",
+        styleB: "avoiding",
+        textA: "나는 자주 우리 모두가 원하는 것을 만족시키는 데 관심을 가진다.",
+        textB: "나는 가끔 문제 해결의 책임을 상대방이 지도록 내버려둘 때도 있다."
+      },
+      {
+        id: 24,
+        styleA: "accommodating",
+        styleB: "compromising",
+        textA: "나는 만약 상대방이 자신의 입장이 매우 중요하다고 생각하면 그가 하고 싶은 것을 만족시켜주려고 노력한다.",
+        textB: "나는 상대방이 절충안을 받아들일 수 있도록 노력한다."
+      },
+      {
+        id: 25,
+        styleA: "competing",
+        styleB: "accommodating",
+        textA: "나는 상대방에게 내 의견의 논리적 근거와 장점을 설명해 주려고 한다.",
+        textB: "나는 협상해 나가는 과정에서 상대방이 바라는 것을 들어주려고 한다."
+      },
+      {
+        id: 26,
+        styleA: "compromising",
+        styleB: "collaborating",
+        textA: "나는 절충안을 제안한다.",
+        textB: "나는 거의 항상 우리 모두가 원하는 것을 만족시키는 데 관심을 가진다."
+      },
+      {
+        id: 27,
+        styleA: "avoiding",
+        styleB: "accommodating",
+        textA: "나는 때때로 논쟁을 일으킬 수 있는 입장에 서는 것을 피한다.",
+        textB: "나는 만약 상대방이 자신의 의견을 주장하는 것에 기쁨을 느낀다면, 그렇게 하도록 할 것이다."
+      },
+      {
+        id: 28,
+        styleA: "competing",
+        styleB: "collaborating",
+        textA: "나는 대체로 나의 목표 달성을 위해 끝까지 밀고 나간다.",
+        textB: "나는 보통 해결책을 찾아내기 위해 상대방의 도움을 요청한다."
+      },
+      {
+        id: 29,
+        styleA: "compromising",
+        styleB: "avoiding",
+        textA: "나는 절충안을 제안한다.",
+        textB: "나는 서로 의견이 다른 것에 대해서는 항상 신경 쓸 가치는 없다고 느낀다."
+      },
+      {
+        id: 30,
+        styleA: "accommodating",
+        styleB: "collaborating",
+        textA: "나는 상대방의 감정을 상하지 않게 하려고 한다.",
+        textB: "나는 문제가 있으면 항상 상대방과 의논하여 해결하도록 한다."
+      }
+    ];
+
+    // [TKI 공식 프로파일 백분위 정규 매핑 데이터]
+    const percentileMap = {
+      competing:     [2, 7, 17, 28, 39, 51, 63, 74, 84, 92, 97, 99, 100], // 경쟁형
+      collaborating: [0, 1, 2,  5,  10, 21, 32, 46, 62, 76, 88, 96, 100], // 협력형
+      compromising:  [0, 1, 2,  4,  8,  18, 29, 45, 61, 75, 87, 95, 100], // 타협형
+      avoiding:      [1, 2, 5,  10, 17, 24, 37, 53, 70, 82, 92, 97, 100], // 회피형
+      accommodating: [1, 2, 5,  11, 23, 37, 55, 76, 87, 95, 98, 99, 100]  // 수용형
+    };
+
+    // 장단점 및 상세 설명 해설 데이터
+    const modeInterpretations = {
+      competing: {
+        title: "경쟁형 (Competing Mode)",
+        color: "#EF4444",
+        subtitle: "독자적 의사결정과 긴급 구제 우선 ｜ 자기 주장성 높음, 상호 협조성 낮음",
+        description: "자신의 필요와 입장을 적극적으로 밀고 나가는 힘 중심의 소통 유형입니다. 타인과의 화합이나 감정보다 올바른 명분, 성과 달성, 위기 대응 능력을 가치 있게 여깁니다.",
+        pros: [
+          "비상 위기 시점이나 신속하고 결정적인 추진 조치가 요구될 때 뛰어난 업무 효율성을 보장합니다.",
+          "예산 조율, 규율 강제 등 비인기적이지만 조직 유지를 위해 꼭 필요한 사안을 단호히 밀어붙입니다.",
+          "집단의 부당한 요구로부터 조직이나 개인의 정당한 권익을 결연히 비호합니다."
+        ],
+        cons: [
+          "습관적으로 남용할 경우 독선적인 인물로 비쳐 협조적인 인맥을 형성하기 어렵습니다.",
+          "상대방의 적극적인 의사 표시를 위축시켜 더 현명하고 중요한 피드백을 전달받을 기회를 상실합니다.",
+          "장기적으로 주변의 자발적인 협력을 이끌어내기 어려워 조직의 성장력을 약화시킬 우려가 있습니다."
+        ],
+        bestFor: "신속한 비상 대처가 생명인 순간, 양보할 수 없는 중대 원칙 수호 시, 약자를 강자의 횡포로부터 비호할 때.",
+        actionPoints: [
+          "<strong>경청의 공식화</strong>: 의사결정 선포 전에 부서원들에게 '이 결정의 합리적 배경'을 공유하고, 자유로운 반대 의견을 개방할 수 있는 '레드팀' 형식의 정기 채널을 마련하십시오.",
+          "<strong>피드백 비평가 지정</strong>: 주변에 자신을 향해 가감 없이 피드백을 전달할 수 있는 신뢰할 만한 조언자를 임명하여 독선으로 인한 '소통의 사각지대(Blind spot)'를 모니터링하십시오.",
+          "<strong>영향력의 맥락 공유</strong>: 강한 추진력을 사용하기 전, 타인에게 위압감이 아닌 논리적 타당성과 감정적 공감을 먼저 전달하도록 의도적으로 공유 과정을 선행하십시오."
+        ]
+      },
+      collaborating: {
+        title: "협력형 (Collaborating Mode)",
+        color: "#10B981",
+        subtitle: "전인적 시너지와 근본 원인 해결 ｜ 자기 주장성 높음, 상호 협조성 높음",
+        description: "양 당사자의 본래 목적을 모두 깊이 수용하여 100/100의 완벽한 조화를 만들어내는 상생 추구형 모델입니다. 소외된 관점을 이끌어내고 적극 통합하려 합니다.",
+        pros: [
+          "표면적인 미봉책에 머무는 것이 아니라 갈등의 이면에 도사린 근본 원인을 해소합니다.",
+          "다양한 분야의 시너지를 적극 융합하여 구성원의 책임감과 자발적 헌신을 완벽히 이끌어냅니다.",
+          "장기적으로 공고한 신뢰 자산을 차곡차곡 정립하여 대인관계 인프라를 매우 단단하게 만듭니다."
+        ],
+        cons: [
+          "모든 사정을 조율하고 다채로운 의견을 통합하기 위해 심각한 시간과 에너지가 소모됩니다.",
+          "사소하거나 즉각적인 의사결정이 요구되는 사안에 무리하게 개입할 시 도리어 낭비가 빚어질 수 있습니다.",
+          "경청 및 조력 역량이 미진한 상대와 실행할 경우 갈등이 심화되는 장애물이 생기기도 합니다."
+        ],
+        bestFor: "양측의 목표가 모두 양보 불가능할 만큼 결정적일 때, 평생 이어질 파트너십을 지켜야 할 때.",
+        actionPoints: [
+          "<strong>선택적 에너지 분배</strong>: 모든 회의를 '협동식 브레인스토밍'으로 풀지 마십시오. 사소하고 단순한 일상 의사결정은 과감히 위임하거나 직권으로 처리하고, 고부가가치 과제에 에너지를 아끼십시오.",
+          "<strong>타임아웃(Timeout) 한계 설정</strong>: 회의 시작 전 소요 시간의 한계점을 명확히 구성원에게 공표하여, 끝없는 논쟁으로 파트너십이 감정적·체력적으로 지쳐가는 소모 전파를 미연에 제어하십시오.",
+          "<strong>전술적 모드 전환 능력 확보</strong>: 상대가 신뢰성이 낮거나 소통 성숙도가 부족한 인물이라면, 억지로 협업을 끌어내기보다는 우선 안전한 타협안(Compromising)이나 전략적 회피를 전술적으로 사용하십시오."
+        ]
+      },
+      compromising: {
+        title: "타협형 (Compromising Mode)",
+        color: "#F59E0B",
+        subtitle: "공평한 이익 분할과 빠른 중재안 도출 ｜ 자기 주장성 중간, 상호 협조성 중간",
+        description: "반반씩 조율하여 서로 적정한 합의점을 신속히 이끄는 실용주의 유형입니다. 정면 충돌을 피하고 절충점을 모색하는 실리적 균형에 정통합니다.",
+        pros: [
+          "의견 대립이 고착화되어 일정이 지연될 때 평화적이고 조속한 해법을 찾아 업무를 지속시킵니다.",
+          "유사한 영향력을 지닌 집단 간에 강경 대치 상황이 지속될 때 파국적 위험을 타개할 최선의 안전 밸브입니다.",
+          "협동적 기법을 전개하기에는 시간과 비용이 아까운 중간 가치의 쟁점을 매끄럽게 수습합니다."
+        ],
+        cons: [
+          "본래 얻고자 했던 목표치의 절반을 강제 양보해야 하므로, 구성원 전원에게 아쉬운 미봉책에 그칠 우려가 큽니다.",
+          "문제의 핵심 본질을 해결하지 않은 채 일단 봉합해두어 추후 유사한 상황에서 불만이 재발할 확률이 높습니다.",
+          "창조적인 승-승(Win-Win) 대안을 설계할 여력이 있는데도 성급한 절충안으로 기회를 놓쳐 비효율을 낳을 수 있습니다."
+        ],
+        bestFor: "시간과 자원이 제한되어 있을 때, 이해관계가 동등하여 양보 없는 치열한 고착 상태일 때.",
+        actionPoints: [
+          "<strong>근본적 원인(Root Cause)의 추적</strong>: 매번 반복적이고 고질적으로 터져 나오는 동일한 갈등에는 임시방편(Quick Fix)식 양보 합의를 멈추고, 하루를 투자해 근본적인 원인을 깊게 분석해 해결하십시오.",
+          "<strong>핵심 가치의 비타협 원칙 선포</strong>: 리더로서 규율, 원칙, 윤리 또는 비즈니스의 사명(Value) 같은 타협해서는 안 되는 엄격한 영역을 정의하고, 성급한 50/50의 나누기식 조율을 방어하십시오.",
+          "<strong>양보 후 동기부여 평가</strong>: 타협 결과가 도출된 후, 양 당사자가 각자 도려낸 50%의 실질적인 만족도와 잔존하는 심리적 동기부여 상태를 모니터링하여 추후 불만이 증폭되는 상황을 조기 진화하십시오."
+        ]
+      },
+      avoiding: {
+        title: "회피형 (Avoiding Mode)",
+        color: "#6366F1",
+        subtitle: "정서적 보호와 전략적 상황 유예 ｜ 자기 주장성 낮음, 상호 협조성 낮음",
+        description: "갈등에 당장 대응하지 않고 물리적·정서적 거리감을 유지해 소모적인 자극을 최소화하려는 유형입니다. 평온과 내적 안전을 중시합니다.",
+        pros: [
+          "감정적 흥분 게이지가 위험 수위에 도달해 합리적이고 논리적인 판단이 원천적으로 불가능할 때 유용합니다.",
+          "주변의 오해를 살 수 있는 불리한 사안에서 의사 결정을 유예하여 추가 데이터를 확보할 시간을 줍니다.",
+          "개입했을 때 잃게 될 잠재적 피해가 갈등 해결로 도출될 사소한 이익보다 월등히 클 때 최적의 전략이 됩니다."
+        ],
+        cons: [
+          "장기적으로 방관할 시 상대방에게 적극적 소통 거부나 무기력, 회피적 인물로 낙인 찍힙니다.",
+          "조속히 결론을 내려야 할 조직의 긴급 혁신 과제들이 침묵 속에 파묻혀 정체를 유발합니다.",
+          "해결되지 않은 불안과 스트레스가 표면에 드러나지 않은 채 축적되어 추후 파괴적인 불신으로 발현됩니다."
+        ],
+        bestFor: "이슈의 가치가 지극히 사소할 때, 극심한 정서 피로로 마음의 안정이 먼저 필요할 때.",
+        actionPoints: [
+          "<strong>생산적인 타임라인 고지</strong>: 단순히 갈등을 회피해 상대방을 답답하게 방치하지 마십시오. '생각할 시간이 더 필요하며, 구체적으로 다음 주 화요일 오전 10시에 논의를 재개하자'고 책임감 있게 통보하십시오.",
+          "<strong>소규모 대면 연습(Confrontation)</strong>: 마주하기 무서운 갈등이라도 조기에 털어놓는 솔직함이, 나중에 곪아 터지는 파국보다 대인관계를 안정시키는 길임을 인지하고 작은 충돌부터 당당히 소통해 보십시오.",
+          "<strong>우선순위의 엄격한 가중치 배분</strong>: 무의식적으로 회피하고 싶어지는 이슈 중 '조직 혁신을 위해 리더인 내가 반드시 해결해야만 할 핵심 비즈니스 아젠다'가 무엇인지를 정립하여 직면하는 용기를 발휘하십시오."
+        ]
+      },
+      accommodating: {
+        title: "수용형 (Accommodating Mode)",
+        color: "#EC4899",
+        subtitle: "관계 보존과 헌신적 조화 지향 ｜ 자기 주장성 낮음, 상호 협조성 높음",
+        description: "나의 이익이나 편의를 일부러 낮추더라도 타인의 평화와 요구 조건을 수렴해주는 배려 지향형 대처 스타일입니다.",
+        pros: [
+          "상호 간의 깊은 우정과 신뢰, 관계 보존이 지엽적인 업무 쟁점보다 무한히 가치 있을 때 평화를 선사합니다.",
+          "스스로 논리의 결점을 직관했을 때 겸허하게 잘못을 시인함으로써 신뢰 손실을 예방하고 학습을 배양합니다.",
+          "중요치 않은 사안에 대해 흔쾌히 동의해줌으로써 장기적인 호혜 관계에서 신용(Credit)을 비축합니다."
+        ],
+        cons: [
+          "과도하게 양보만 지속할 시 상대방은 내 배려를 권리로 오인하여 마땅한 영향력을 무시당하기 쉽습니다.",
+          "개인의 참신한 잠재력과 가치를 수동적으로 제한하여 의사 발언의 건강한 추진 의욕을 무너뜨립니다.",
+          "조직 내에 잘못된 집단 사고가 이어질 때조차 무조건적으로 타협·순응하여 조직 정체를 야기합니다."
+        ],
+        bestFor: "자신의 착오를 즉시 인정할 때, 조직 내 마찰 해소가 당면 쟁점보다 월등히 중요할 때.",
+        actionPoints: [
+          "<strong>자기 주장성(Assertion)의 훈련</strong>: 모든 사안에 '좋습니다'로 수렴하기 전에, 자신만의 참신한 제안과 아이디어를 3인칭의 객관적 기준을 들어 안전하면서도 명확하게 언어로 표현하는 법을 일상에서 연마하십시오.",
+          "<strong>배려의 상호 호혜적 한계선 표시</strong>: 내가 지키는 선의가 당연한 특권으로 오해되지 않도록 '이번에는 귀하의 긴박함을 존중해 양보하지만, 다음 조율 시에는 이 원칙을 보완해 주어야 한다'는 건강한 신용(Credit) 한계를 표명하십시오.",
+          "<strong>조직적 원칙과 규칙 수호</strong>: 리더로서 과도한 관대함을 발휘하다가 조직 전체의 표준 프로세스, 규율, 혹은 핵심 업무 안전장치까지 침해당하거나 훼손되지 않도록 컴플라이언스 한계선을 단단히 고수하십시오."
+        ]
+      }
+    };
+
+    let userName = "";
+    let currentIdx = 0;
+    let answers = Array(30).fill(null);
+    let barChartInstance = null;
+    let radarChartInstance = null;
+    let currentRawScores = { competing: 0, collaborating: 0, compromising: 0, avoiding: 0, accommodating: 0 };
+    let currentPercentiles = { competing: 0, collaborating: 0, compromising: 0, avoiding: 0, accommodating: 0 };
+
+    function startDiagnostic() {
+      const nameInput = document.getElementById("username").value.trim();
+      if (!nameInput) {
+        showToast("존함을 먼저 입력해 주세요!");
+        return;
+      }
+      userName = nameInput;
+      document.getElementById("display-user-name").innerText = userName;
+      
+      document.getElementById("step-intro").classList.add("hidden");
+      document.getElementById("step-question").classList.remove("hidden");
+      
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const currentQ = questions[currentIdx];
+      
+      document.getElementById("display-indicator").innerText = `질문 ${currentIdx + 1} / 30`;
+      document.getElementById("display-progress-ratio").innerText = `${currentIdx + 1} / 30`;
+      const percent = Math.round(((currentIdx + 1) / 30) * 100);
+      document.getElementById("progress-bar").style.width = `${percent}%`;
+
+      document.getElementById("text-option-a").innerText = currentQ.textA;
+      document.getElementById("text-option-b").innerText = currentQ.textB;
+
+      document.getElementById("btn-prev").disabled = currentIdx === 0;
+      document.getElementById("btn-next").disabled = answers[currentIdx] === null;
+
+      resetVisualOptions();
+      const currentAnswer = answers[currentIdx];
+      if (currentAnswer === "A") {
+        highlightOption("a");
+      } else if (currentAnswer === "B") {
+        highlightOption("b");
+      }
+    }
+
+    function resetVisualOptions() {
+      const cardA = document.getElementById("btn-option-a");
+      const cardB = document.getElementById("btn-option-b");
+      const radioA = document.getElementById("radio-a");
+      const radioB = document.getElementById("radio-b");
+      const dotA = document.getElementById("radio-checked-a");
+      const dotB = document.getElementById("radio-checked-b");
+
+      cardA.className = "group relative border-2 border-slate-200 rounded-2xl p-5 cursor-pointer transition-all hover:border-indigo-400 hover:bg-slate-50 flex items-start space-x-4 select-none touch-manipulation";
+      cardB.className = "group relative border-2 border-slate-200 rounded-2xl p-5 cursor-pointer transition-all hover:border-indigo-400 hover:bg-slate-50 flex items-start space-x-4 select-none touch-manipulation";
+      radioA.className = "w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center flex-shrink-0 group-hover:border-indigo-500 transition-colors mt-0.5";
+      radioB.className = "w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center flex-shrink-0 group-hover:border-indigo-500 transition-colors mt-0.5";
+      
+      dotA.classList.add("hidden");
+      dotB.classList.add("hidden");
+    }
+
+    function highlightOption(type) {
+      if (type === "a") {
+        document.getElementById("btn-option-a").className = "group relative border-2 border-indigo-600 bg-indigo-50/50 rounded-2xl p-5 cursor-pointer transition-all flex items-start space-x-4 shadow-sm select-none touch-manipulation";
+        document.getElementById("radio-a").className = "w-6 h-6 rounded-full border-2 border-indigo-600 flex items-center justify-center flex-shrink-0 bg-white transition-colors mt-0.5";
+        document.getElementById("radio-checked-a").classList.remove("hidden");
+      } else {
+        document.getElementById("btn-option-b").className = "group relative border-2 border-indigo-600 bg-indigo-50/50 rounded-2xl p-5 cursor-pointer transition-all flex items-start space-x-4 shadow-sm select-none touch-manipulation";
+        document.getElementById("radio-b").className = "w-6 h-6 rounded-full border-2 border-indigo-600 flex items-center justify-center flex-shrink-0 bg-white transition-colors mt-0.5";
+        document.getElementById("radio-checked-b").classList.remove("hidden");
+      }
+    }
+
+    function selectOption(choice) {
+      answers[currentIdx] = choice;
+      resetVisualOptions();
+      highlightOption(choice.toLowerCase());
+      document.getElementById("btn-next").disabled = false;
+
+      setTimeout(() => {
+        if (currentIdx < 29) {
+          currentIdx++;
+          renderQuestion();
+        } else {
+          calculateScores();
+        }
+      }, 250);
+    }
+
+    function prevQuestion() {
+      if (currentIdx > 0) {
+        currentIdx--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIdx < 29 && answers[currentIdx] !== null) {
+        currentIdx++;
+        renderQuestion();
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("custom-toast");
+      document.getElementById("toast-message").innerText = message;
+      toast.classList.remove("hidden");
+      setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2500);
+    }
+
+    function getCategoryInfo(percentile) {
+      if (percentile >= 75) {
+        return { text: "상 (High)", colorClass: "text-red-600 bg-red-50 border-red-200" };
+      } else if (percentile <= 25) {
+        return { text: "하 (Low)", colorClass: "text-blue-600 bg-blue-50 border-blue-200" };
+      } else {
+        return { text: "중 (Medium)", colorClass: "text-slate-600 bg-slate-50 border-slate-200" };
+      }
+    }
+
+    function calculateScores() {
+      const scores = {
+        competing: 0,
+        collaborating: 0,
+        compromising: 0,
+        avoiding: 0,
+        accommodating: 0
+      };
+
+      for (let i = 0; i < questions.length; i++) {
+        const choice = answers[i];
+        const q = questions[i];
+        if (choice === "A") {
+          scores[q.styleA]++;
+        } else if (choice === "B") {
+          scores[q.styleB]++;
+        }
+      }
+
+      currentRawScores = { ...scores };
+
+      currentPercentiles = {
+        competing: percentileMap.competing[scores.competing],
+        collaborating: percentileMap.collaborating[scores.collaborating],
+        compromising: percentileMap.compromising[scores.compromising],
+        avoiding: percentileMap.avoiding[scores.avoiding],
+        accommodating: percentileMap.accommodating[scores.accommodating]
+      };
+
+      document.getElementById("step-question").classList.add("hidden");
+      document.getElementById("step-result").classList.remove("hidden");
+
+      document.getElementById("res-user-name").innerText = userName;
+
+      document.getElementById("raw-competing").innerText = scores.competing;
+      document.getElementById("raw-collaborating").innerText = scores.collaborating;
+      document.getElementById("raw-compromising").innerText = scores.compromising;
+      document.getElementById("raw-avoiding").innerText = scores.avoiding;
+      document.getElementById("raw-accommodating").innerText = scores.accommodating;
+
+      const sortedKeys = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
+      const primaryType = sortedKeys[0];
+      const backupType = sortedKeys[1];
+
+      const typeAbbr = {
+        competing: "경쟁",
+        collaborating: "협력",
+        compromising: "타협",
+        avoiding: "회피",
+        accommodating: "수용"
+      };
+      
+      document.getElementById("res-badge-abb").innerText = typeAbbr[primaryType];
+      
+      const interpretation = modeInterpretations[primaryType];
+      document.getElementById("res-primary-title").innerText = interpretation.title;
+      document.getElementById("res-primary-subtitle").innerText = interpretation.subtitle;
+
+      const primaryCat = getCategoryInfo(currentPercentiles[primaryType]).text;
+
+      const analysisText = `
+        검사 결과, <strong>${userName}</strong>님의 최선호 갈등 대처 유형은 <strong>[${typeAbbr[primaryType]}형]</strong>(원점수: ${scores[primaryType]}/12점 ｜ 백분위: ${currentPercentiles[primaryType]}% ｜ 등급: ${primaryCat})이며, 
+        보조적인 2순위 대처 스킬은 <strong>[${typeAbbr[backupType]}형]</strong>(원점수: ${scores[backupType]}/12점 ｜ 백분위: ${currentPercentiles[backupType]}%)인 것으로 분석되었습니다. 
+        <br><br>
+        ${interpretation.description} <br><br>
+        이러한 행동 모드는 성격 결함이 아니라 고유의 상황 대처 리더십 도구입니다. 랄프 킬만(Ralph Kilmann) 교수는 50주년 기념 지침서에서 <strong>"어떠한 갈등 행동 모드도 그 자체로 나쁘거나 완전무결하지 않으며, 상황에 맞춰 유연하게 병용할 수 있어야 최고의 갈등 해결사"</strong>라고 강조합니다. 
+        백분위(Percentile) 점수가 75%를 넘어가게 되면 '과용(Overuse)'되어 타인에게 압박감을 주거나 본질적인 원인을 덮어버릴 우려가 있고, 25% 이하인 기법은 유용한 순간에도 '미용(Underuse)'되어 올바른 권리를 잃어버릴 수 있으므로 아래 제시된 개선점 및 적용점을 실천하여 5가지 패턴의 유연한 조화를 유도하십시오.
+      `;
+      document.getElementById("res-personal-analysis").innerHTML = analysisText;
+
+      renderDiagnosticTable();
+      setActiveTab(primaryType);
+      buildPrintFullModesHTML();
+
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          generateCharts(currentPercentiles);
+        }, 50);
+      });
+    }
+
+    function renderDiagnosticTable() {
+      const tbody = document.getElementById("diagnostic-table-body");
+      const keys = ['competing', 'collaborating', 'compromising', 'avoiding', 'accommodating'];
+      const KoreanNames = {
+        competing: "경쟁형 (Competing)",
+        collaborating: "협력형 (Collaborating)",
+        compromising: "타협형 (Compromising)",
+        avoiding: "회피형 (Avoiding)",
+        accommodating: "수용형 (Accommodating)"
+      };
+
+      let html = "";
+      keys.forEach(key => {
+        const raw = currentRawScores[key];
+        const pct = currentPercentiles[key];
+        const cat = getCategoryInfo(pct);
+
+        html += `
+          <tr class="border-b border-slate-100 hover:bg-slate-50/50 transition-colors">
+            <td class="py-3.5 font-bold text-slate-900">${KoreanNames[key]}</td>
+            <td class="py-3.5 text-center font-semibold text-slate-800">${raw}점 <span class="text-[10px] text-slate-400">/12</span></td>
+            <td class="py-3.5 text-center font-bold text-indigo-600">${pct}%</td>
+            <td class="py-3.5 text-center">
+              <span class="inline-block px-2.5 py-1 text-xs font-bold rounded-lg border ${cat.colorClass}">
+                ${cat.text}
+              </span>
+            </td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function buildPrintFullModesHTML() {
+      const container = document.getElementById("print-full-modes-inner");
+      let fullHtml = "";
+
+      const makeBulletList = (items) => items.map(item => `<li style="margin-bottom: 2px;">• ${item}</li>`).join('');
+
+      Object.keys(modeInterpretations).forEach(key => {
+        const detail = modeInterpretations[key];
+        fullHtml += `
+          <div style="page-break-inside: avoid; margin-bottom: 20px; border-bottom: 1px dashed #cbd5e1; padding-bottom: 15px;">
+            <h4 class="text-xs font-extrabold text-slate-900 flex items-center space-x-2">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: ${detail.color}"></span>
+              <span>${detail.title}</span>
+            </h4>
+            <p class="text-[10px] text-indigo-700 font-bold my-1">${detail.subtitle}</p>
+            <p class="text-[11px] text-slate-600 leading-normal mb-2">${detail.description}</p>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                <span class="text-[10px] font-extrabold text-emerald-700">핵심 장점</span>
+                <ul class="text-[9px] text-slate-600 mt-1 space-y-0.5">${makeBulletList(detail.pros)}</ul>
+              </div>
+              <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                <span class="text-[10px] font-extrabold text-rose-700">남용 시 부작용</span>
+                <ul class="text-[9px] text-slate-600 mt-1 space-y-0.5">${makeBulletList(detail.cons)}</ul>
+              </div>
+            </div>
+            <div class="mt-2.5 p-2 bg-indigo-50/50 rounded-lg border border-indigo-100">
+              <span class="text-[10px] font-extrabold text-indigo-900 block">■ 개선점 및 리더십 적용점 (Action Points)</span>
+              <ul class="text-[9px] text-slate-600 mt-1 space-y-1 list-none">${makeBulletList(detail.actionPoints)}</ul>
+            </div>
+            <p class="text-[9px] text-slate-800 bg-slate-100 p-1.5 rounded-lg mt-2 font-semibold"><strong>킬만 교수의 권장 상황:</strong> ${detail.bestFor}</p>
+          </div>
+        `;
+      });
+
+      container.innerHTML = fullHtml;
+    }
+
+    function setActiveTab(type) {
+      const headers = document.getElementById("mode-tab-headers").children;
+      for (let i = 0; i < headers.length; i++) {
+        const hId = headers[i].id;
+        if (hId === `tab-${type}`) {
+          headers[i].className = "flex-shrink-0 py-2.5 px-4 rounded-xl text-xs font-extrabold text-center border-2 border-indigo-600 bg-indigo-50 text-indigo-700 shadow-sm transition-all touch-manipulation";
+        } else {
+          headers[i].className = "flex-shrink-0 py-2.5 px-4 rounded-xl text-xs font-bold text-center border-2 border-slate-200 text-slate-500 bg-white hover:bg-slate-50 hover:text-slate-700 transition-all touch-manipulation";
+        }
+      }
+
+      const detail = modeInterpretations[type];
+      const contentArea = document.getElementById("tab-content-area");
+
+      let prosHtml = "";
+      detail.pros.forEach(pro => {
+        prosHtml += `<li class="flex items-start space-x-2">
+          <svg class="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+          </svg>
+          <span class="text-slate-600 text-xs md:text-sm leading-relaxed">${pro}</span>
+        </li>`;
+      });
+
+      let consHtml = "";
+      detail.cons.forEach(con => {
+        consHtml += `<li class="flex items-start space-x-2">
+          <svg class="w-4 h-4 text-rose-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          <span class="text-slate-600 text-xs md:text-sm leading-relaxed">${con}</span>
+        </li>`;
+      });
+
+      let actionPointsHtml = "";
+      detail.actionPoints.forEach(pt => {
+        actionPointsHtml += `<li class="flex items-start space-x-2">
+          <span class="text-indigo-500 font-bold flex-shrink-0 mt-0.5">•</span>
+          <span class="text-slate-700 text-xs md:text-sm leading-relaxed">${pt}</span>
+        </li>`;
+      });
+
+      contentArea.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex items-center space-x-3">
+            <span class="w-4 h-4 rounded-full" style="background-color: ${detail.color}"></span>
+            <h4 class="text-base md:text-xl font-extrabold text-slate-900">${detail.title}</h4>
+          </div>
+          <p class="text-xs md:text-sm text-slate-500 leading-relaxed">${detail.description}</p>
+          <p class="text-xs font-bold text-indigo-700 block bg-indigo-50 border border-indigo-100/50 py-1 px-2.5 rounded-lg w-fit">${detail.subtitle}</p>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+            <div class="bg-white p-4 md:p-5 rounded-xl border border-slate-200/60 space-y-3 shadow-inner">
+              <span class="text-[10px] md:text-xs font-extrabold text-emerald-600 tracking-wider uppercase block">★ 주요 순기능 (장점)</span>
+              <ul class="space-y-2">
+                ${prosHtml}
+              </ul>
+            </div>
+            <div class="bg-white p-4 md:p-5 rounded-xl border border-slate-200/60 space-y-3 shadow-inner">
+              <span class="text-[10px] md:text-xs font-extrabold text-rose-600 tracking-wider uppercase block">⚠ 부작용 및 남용 리스크 (단점)</span>
+              <ul class="space-y-2">
+                ${consHtml}
+              </ul>
+            </div>
+          </div>
+
+          <!-- 개선점 및 리더십 적용점 영역 -->
+          <div class="bg-indigo-900/5 p-4 md:p-5 rounded-xl border border-indigo-900/10 space-y-3">
+            <span class="text-[10px] md:text-xs font-extrabold text-indigo-900 tracking-wider uppercase block">■ 개선점 및 리더십 적용점 (Action Points)</span>
+            <ul class="space-y-2.5">
+              ${actionPointsHtml}
+            </ul>
+          </div>
+
+          <div class="bg-indigo-50/50 p-4 rounded-xl border border-indigo-100 flex items-start space-x-2">
+            <svg class="w-5 h-5 text-indigo-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            <div class="text-xs md:text-sm">
+              <span class="font-extrabold text-indigo-900 block mb-0.5">킬만 박사의 최우선 기법 대전력 (Best For):</span>
+              <span class="text-slate-600 text-xs md:text-sm">${detail.bestFor}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // TKI 프로파일 시트 백분위 분할 배경 그리기 플러그인
+    const percentileRegionsPlugin = {
+      id: 'percentileRegions',
+      beforeDraw: (chart) => {
+        const { ctx, chartArea, scales } = chart;
+        if (!chartArea || !scales || !scales.y) return;
+        ctx.save();
+        
+        const y = scales.y;
+        const y100 = y.getPixelForValue(100);
+        const y75 = y.getPixelForValue(75);
+        const y25 = y.getPixelForValue(25);
+        const y0 = y.getPixelForValue(0);
+
+        // [상 (High) 구역]
+        ctx.fillStyle = 'rgba(254, 242, 242, 0.45)';
+        ctx.fillRect(chartArea.left, y100, chartArea.width, y75 - y100);
+
+        // [중 (Medium) 구역]
+        ctx.fillStyle = 'rgba(241, 245, 249, 0.85)';
+        ctx.fillRect(chartArea.left, y75, chartArea.width, y25 - y75);
+
+        // [하 (Low) 구역]
+        ctx.fillStyle = 'rgba(239, 246, 255, 0.45)';
+        ctx.fillRect(chartArea.left, y25, chartArea.width, y0 - y25);
+        
+        // 경계 점선 그리기
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+
+        ctx.beginPath();
+        ctx.moveTo(chartArea.left, y75);
+        ctx.lineTo(chartArea.right, y75);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(chartArea.left, y25);
+        ctx.lineTo(chartArea.right, y25);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.font = 'bold 11px Pretendard, sans-serif';
+        
+        ctx.fillStyle = '#ef4444';
+        ctx.fillText('상 (High) 75% 이상', chartArea.left + 10, y75 - 10);
+
+        ctx.fillStyle = '#475569';
+        ctx.fillText('중 (Medium) 25% - 75% 범위', chartArea.left + 10, y25 - 10);
+
+        ctx.fillStyle = '#2563eb';
+        ctx.fillText('하 (Low) 25% 이하', chartArea.left + 10, y25 + 18);
+
+        ctx.restore();
+      }
+    };
+
+    function generateCharts(percentiles) {
+      if (barChartInstance) barChartInstance.destroy();
+      if (radarChartInstance) radarChartInstance.destroy();
+
+      const labels = ['경쟁형', '협력형', '타협형', '회피형', '수용형'];
+      const dataValues = [
+        percentiles.competing,
+        percentiles.collaborating,
+        percentiles.compromising,
+        percentiles.avoiding,
+        percentiles.accommodating
+      ];
+
+      // 1) 백분위 막대 그래프
+      const ctxBar = document.getElementById('barChart').getContext('2d');
+      barChartInstance = new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: '백분위 (Percentile)',
+            data: dataValues,
+            backgroundColor: [
+              'rgba(239, 68, 68, 0.85)',
+              'rgba(16, 185, 129, 0.85)',
+              'rgba(245, 158, 11, 0.85)',
+              'rgba(99, 102, 241, 0.85)',
+              'rgba(236, 72, 153, 0.85)'
+            ],
+            borderColor: [
+              '#EF4444', '#10B981', '#F59E0B', '#6366F1', '#EC4899'
+            ],
+            borderWidth: 2,
+            borderRadius: 6,
+            barPercentage: 0.52
+          }]
+        },
+        plugins: [percentileRegionsPlugin],
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const keys = ['competing', 'collaborating', 'compromising', 'avoiding', 'accommodating'];
+                  const key = keys[context.dataIndex];
+                  const rawVal = currentRawScores[key];
+                  const pctVal = context.parsed.y;
+                  return `백분위: ${pctVal}% (원점수: ${rawVal}점 / 12)`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              min: 0,
+              max: 100,
+              ticks: { 
+                stepSize: 10, 
+                color: '#64748b',
+                callback: function(value) { return value + '%'; }
+              },
+              grid: { color: 'rgba(241, 245, 249, 0.4)' }
+            },
+            x: {
+              ticks: { color: '#1e293b', font: { weight: 'bold', size: 12 } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      // 2) 백분위 방사형 레이더 그래프
+      const ctxRadar = document.getElementById('radarChart').getContext('2d');
+      radarChartInstance = new Chart(ctxRadar, {
+        type: 'radar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: '갈등관리 지배 지향성',
+            data: dataValues,
+            backgroundColor: 'rgba(99, 102, 241, 0.12)',
+            borderColor: 'rgba(99, 102, 241, 0.85)',
+            borderWidth: 2.5,
+            pointBackgroundColor: '#6366F1',
+            pointBorderColor: '#FFF',
+            pointBorderWidth: 1.5,
+            pointRadius: 4.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const keys = ['competing', 'collaborating', 'compromising', 'avoiding', 'accommodating'];
+                  const key = keys[context.dataIndex];
+                  const rawVal = currentRawScores[key];
+                  const pctVal = context.parsed.r;
+                  return `백분위: ${pctVal}% (원점수: ${rawVal}점 / 12)`;
+                }
+              }
+            }
+          },
+          scales: {
+            r: {
+              angleLines: { color: '#cbd5e1' },
+              grid: { color: '#cbd5e1' },
+              pointLabels: {
+                color: '#0f172a',
+                font: { weight: 'bold', size: 11 }
+              },
+              suggestedMin: 0,
+              suggestedMax: 100,
+              ticks: { 
+                stepSize: 25, 
+                display: true, 
+                color: '#475569',
+                font: { size: 9, weight: 'bold' },
+                callback: function(value) { return value + '%'; }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // 1단계. 미리보기 출력 화면 띄우기 (자동 인쇄 호출 전면 분리!)
+    function enterPrintMode() {
+      if (!barChartInstance || !radarChartInstance) {
+        showToast("차트 데이터가 정상 로드되지 않았습니다.");
+        return;
+      }
+
+      // 고화질 출력을 위해 Canvas 데이터를 고밀도 이미지(Base64)로 스왑
+      const barBase64 = barChartInstance.toBase64Image();
+      const radarBase64 = radarChartInstance.toBase64Image();
+
+      document.getElementById("barChartPrintImg").src = barBase64;
+      document.getElementById("radarChartPrintImg").src = radarBase64;
+
+      // 브라우저 뷰포트를 컬러 보존식 인쇄 미리보기 레이아웃으로 변경
+      document.body.classList.add("print-layout-active");
+      document.getElementById("print-helper-toolbar").classList.remove("hidden");
+      document.body.style.paddingTop = "60px"; // 도우미 바 공간 확보
+
+      // 상호작용형 요소를 숨기고 고화질 고정밀 인쇄 요소를 노출
+      document.querySelectorAll(".print-hide-el").forEach(el => el.classList.add("hidden"));
+      document.querySelectorAll(".print-show-el").forEach(el => el.classList.remove("hidden"));
+
+      showToast("인쇄용 컬러 리포트 미리보기가 실행되었습니다. 상단 툴바의 버튼을 눌러 인쇄해 주세요.");
+    }
+
+    // 2단계. 진짜 원할 때만 시스템 인쇄 시스템 실행
+    function triggerSystemPrint() {
+      try {
+        window.getSelection().removeAllRanges(); // 텍스트 드래그 해제
+        window.print();
+      } catch (e) {
+        console.warn("Iframe Sandbox 제한으로 자동 호출 차단됨.");
+        showToast("화면 빈 공간을 우클릭하여 '인쇄' 또는 브라우저의 공유 기능을 통해 저장해 주세요.");
+      }
+    }
+
+    // 인쇄 전용 모드 해제 및 원형 원복
+    function exitPrintMode() {
+      document.body.classList.remove("print-layout-active");
+      document.getElementById("print-helper-toolbar").classList.add("hidden");
+      document.body.style.paddingTop = "0";
+
+      document.querySelectorAll(".print-hide-el").forEach(el => el.classList.remove("hidden"));
+      document.querySelectorAll(".print-show-el").forEach(el => el.classList.add("hidden"));
+    }
+
+    function resetDiagnostic() {
+      userName = "";
+      currentIdx = 0;
+      answers = Array(30).fill(null);
+      document.getElementById("username").value = "";
+
+      // 인쇄 모드 상태였다면 복귀
+      exitPrintMode();
+
+      document.getElementById("step-result").classList.add("hidden");
+      document.getElementById("step-intro").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
